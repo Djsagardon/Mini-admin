@@ -83,6 +83,7 @@ export default function App() {
   }, [dark]);
 
   const [fbState, setFbState] = useState(() => resolveActiveFirebaseConfig());
+  const [initError, setInitError] = useState<string | null>(null);
   const [authReady, setAuthReady] = useState(false);
   const [admin, setAdmin] = useState<AdminIdentity | null>(null);
   const [deniedReason, setDeniedReason] = useState<string | null>(null);
@@ -91,42 +92,64 @@ export default function App() {
 
   useEffect(() => {
     if (!fbState.config) {
+      setInitError(null);
       setAuthReady(true);
       setAdmin(null);
       return;
     }
 
-    const bundle = initFirebaseBundle(fbState.config);
-    setAuthReady(false);
-    setDeniedReason(null);
-    setDeniedEmail(null);
+    let unsub: (() => void) | undefined;
+    try {
+      const bundle = initFirebaseBundle(fbState.config);
+      setInitError(null);
+      setAuthReady(false);
+      setDeniedReason(null);
+      setDeniedEmail(null);
 
-    const unsub = onAuthStateChanged(bundle.auth, async (user) => {
-      if (!user) {
-        setAdmin(null);
-        setDeniedReason(null);
-        setDeniedEmail(null);
-        setAuthReady(true);
-        return;
-      }
+      unsub = onAuthStateChanged(
+        bundle.auth,
+        async (user) => {
+          if (!user) {
+            setAdmin(null);
+            setDeniedReason(null);
+            setDeniedEmail(null);
+            setAuthReady(true);
+            return;
+          }
 
-      const check = await resolveVerifiedAdmin(user, bundle.db);
-      if (check.identity) {
-        setAdmin(check.identity);
-        setDeniedReason(null);
-        setDeniedEmail(null);
-      } else {
-        setAdmin(null);
-        setDeniedEmail(user.email || user.uid);
-        setDeniedReason(check.reason || 'Unauthorized account.');
-      }
+          const check = await resolveVerifiedAdmin(user, bundle.db);
+          if (check.identity) {
+            setAdmin(check.identity);
+            setDeniedReason(null);
+            setDeniedEmail(null);
+          } else {
+            setAdmin(null);
+            setDeniedEmail(user.email || user.uid);
+            setDeniedReason(check.reason || 'Unauthorized account.');
+          }
+          setAuthReady(true);
+        },
+        (err) => {
+          setInitError(err instanceof Error ? err.message : 'Firebase Authentication listener failed.');
+          setAuthReady(true);
+        }
+      );
+    } catch (err) {
+      setInitError(
+        err instanceof Error
+          ? err.message
+          : 'Failed to initialize Firebase with the supplied configuration.'
+      );
       setAuthReady(true);
-    });
+    }
 
-    return () => unsub();
+    return () => {
+      if (unsub) unsub();
+    };
   }, [fbState.config]);
 
   const handleConfigured = (cfg: FirebaseWebConfig) => {
+    setInitError(null);
     setFbState({ config: cfg, source: 'browser' });
   };
 
@@ -195,6 +218,35 @@ export default function App() {
           onToggleTheme={() => setDark((d) => !d)}
           onConfigured={handleConfigured}
         />
+      ) : initError ? (
+        <div className="flex min-h-screen items-center justify-center bg-mm-bg p-6 text-mm-text">
+          <div className="w-full max-w-md rounded-xl border border-mm-border bg-mm-surface p-6">
+            <h1 className="font-display text-lg font-semibold text-mm-text">
+              Firebase initialization failed
+            </h1>
+            <p className="mt-2 break-words text-xs leading-relaxed text-mm-text-secondary">
+              {initError}
+            </p>
+            <div className="mt-5 flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => window.location.reload()}
+                className="rounded-lg border border-mm-border bg-mm-elevated px-4 py-2 text-xs font-medium text-mm-text cursor-pointer"
+              >
+                Retry
+              </button>
+              {fbState.source === 'browser' && (
+                <button
+                  type="button"
+                  onClick={() => void handleResetConfig()}
+                  className="rounded-lg bg-mm-brand px-4 py-2 text-xs font-semibold text-white cursor-pointer"
+                >
+                  Reconfigure Firebase
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
       ) : !authReady ? (
         <div className="flex min-h-screen items-center justify-center bg-mm-bg text-mm-text">
           <div className="flex items-center gap-2.5 text-sm text-mm-text-muted">

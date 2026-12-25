@@ -15,9 +15,40 @@
       href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
+    <style>
+      #boot-fallback {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #faf7fb;
+        color: #171324;
+        font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+        padding: 24px;
+        text-align: center;
+      }
+      @media (prefers-color-scheme: dark) {
+        #boot-fallback {
+          background: #0c0b13;
+          color: #f8f7fc;
+        }
+      }
+    </style>
   </head>
   <body class="antialiased">
-    <div id="root"></div>
+    <div id="root">
+      <div id="boot-fallback" role="status" aria-live="polite">
+        <div>
+          <p style="font-size: 16px; font-weight: 600; margin: 0 0 6px;">Mini Match Admin</p>
+          <p style="font-size: 13px; opacity: 0.7; margin: 0;">Loading administration console…</p>
+        </div>
+      </div>
+    </div>
+    <noscript>
+      <div style="padding: 24px; text-align: center; font-family: system-ui, sans-serif;">
+        JavaScript is required to run Mini Match Admin. Please enable JavaScript and reload this page.
+      </div>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
