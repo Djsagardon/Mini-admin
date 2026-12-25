@@ -1,0 +1,99 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Outfit", system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  --color-mm-bg: var(--mm-bg);
+  --color-mm-surface: var(--mm-surface);
+  --color-mm-elevated: var(--mm-elevated);
+  --color-mm-border: var(--mm-border);
+  --color-mm-text: var(--mm-text);
+  --color-mm-text-secondary: var(--mm-text-secondary);
+  --color-mm-text-muted: var(--mm-text-muted);
+  --color-mm-brand: var(--mm-brand);
+  --color-mm-brand-hover: var(--mm-brand-hover);
+  --color-mm-brand-soft: var(--mm-brand-soft);
+  --color-mm-purple: #832ce5;
+  --color-mm-ok: var(--mm-ok);
+  --color-mm-warn: var(--mm-warn);
+  --color-mm-err: var(--mm-err);
+}
+
+:root {
+  color-scheme: light;
+  --mm-bg: #faf7fb;
+  --mm-surface: #ffffff;
+  --mm-elevated: #f3edf7;
+  --mm-border: #e5dceb;
+  --mm-text: #171324;
+  --mm-text-secondary: #4a435c;
+  --mm-text-muted: #776f8b;
+  --mm-brand: #d91b5c;
+  --mm-brand-hover: #b8154d;
+  --mm-brand-soft: rgba(217, 27, 92, 0.08);
+  --mm-ok: #15803d;
+  --mm-warn: #b45309;
+  --color-err-raw: #b91c1c;
+  --mm-err: #b91c1c;
+}
+
+.dark {
+  color-scheme: dark;
+  --mm-bg: #0c0b13;
+  --mm-surface: #141220;
+  --mm-elevated: #1f1c30;
+  --mm-border: #2f2b47;
+  --mm-text: #f8f7fc;
+  --mm-text-secondary: #d4d1e0;
+  --mm-text-muted: #928ea8;
+  --mm-brand: #ff2d75;
+  --mm-brand-hover: #ff4f8b;
+  --mm-brand-soft: rgba(255, 45, 117, 0.14);
+  --mm-ok: #22c55e;
+  --mm-warn: #f59e0b;
+  --mm-err: #f87171;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+  background-color: var(--mm-bg);
+  color: var(--mm-text);
+  font-family: var(--font-sans);
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media print {
+  aside,
+  header,
+  .no-print {
+    display: none !important;
+  }
+  body,
+  main {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+}

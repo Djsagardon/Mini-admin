@@ -1,0 +1,66 @@
+// =============================================================================
+// Mini Match Admin Panel — Recommended ADDITIVE Firestore Rules Patch
+// Target Project: dating-buddy-b3581
+// =============================================================================
+// DO NOT replace your entire firestore.rules with this snippet.
+// Review and merge ONLY the blocks below inside your existing
+// `match /databases/{database}/documents { ... }` block if you want to enable:
+//   1. Remote config storage (/app_config/{docId} and /ad_config/{docId})
+//   2. Owner-read of /admins/{adminUid} for RBAC sub-role lookup
+//   3. Role-aware admin helpers (super_admin, admin, moderator, analyst)
+//
+// All existing user, match, chat, call, and Bcoin protections stay intact.
+// =============================================================================
+
+/*
+function adminRole() {
+  return request.auth != null && 'role' in request.auth.token
+    ? request.auth.token.role
+    : (
+        request.auth != null &&
+        request.auth.token.email_verified == true &&
+        request.auth.token.email in ['ckdbengalhoney@gmail.com']
+      )
+      ? 'super_admin'
+      : '';
+}
+
+function isSuperAdmin() {
+  return isAdmin() && (adminRole() == 'super_admin' || adminRole() == '');
+}
+
+function canWriteAdminConfig() {
+  return isAdmin() && (
+    adminRole() in ['super_admin', 'admin'] ||
+    (
+      'email_verified' in request.auth.token &&
+      request.auth.token.email_verified == true &&
+      request.auth.token.email in ['ckdbengalhoney@gmail.com']
+    )
+  );
+}
+
+// Optional: allow an authenticated admin to read ONLY their own /admins/{uid} doc
+// so the Admin Panel can display their assigned role. Still completely blocked from writes.
+match /admins/{adminUid} {
+  allow get: if isAuthenticated() && request.auth.uid == adminUid;
+  allow list, write: if false;
+}
+
+// Remote application settings (maintenance mode, version gating, feature toggles)
+// Readable by authenticated clients (so future APK updates can react without redeploys),
+// writable ONLY by verified admins.
+match /app_config/{docId} {
+  allow read: if isAuthenticated();
+  allow create, update: if isValidId(docId) && canWriteAdminConfig();
+  allow delete: if false;
+}
+
+// Remote AdMob placement & frequency cap configuration
+// NEVER store secret credentials or server keys here.
+match /ad_config/{docId} {
+  allow read: if isAuthenticated();
+  allow create, update: if isValidId(docId) && canWriteAdminConfig();
+  allow delete: if false;
+}
+*/

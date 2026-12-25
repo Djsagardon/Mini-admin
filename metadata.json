@@ -1,0 +1,6 @@
+{
+  "name": "Mini Match Admin",
+  "description": "Production administration console for the Mini Match Android application connected to Firebase project dating-buddy-b3581.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

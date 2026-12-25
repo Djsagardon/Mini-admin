@@ -1,11 +1,49 @@
-<div align="center">
+# Mini Match Admin
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+Standalone administration console for the **Mini Match** Android application (`com.dating.bondly.app`, Firebase project `dating-buddy-b3581`), built directly against the schema, security rules, and policies inspected from `https://github.com/Djsagardon/Deting-.git`.
 
-  <h1>Built with AI Studio</h2>
+## Architecture & Repository Audit Findings
 
-  <p>The fastest path from prompt to production with Gemini.</p>
+- **Target Firebase Project**: `dating-buddy-b3581` (discovered from `.firebaserc`, `.github/workflows/deploy-firebase.yml`, and `firestore.rules`).
+- **Android Version**: `v1.2.0` (`versionCode = 3` from `version.properties`).
+- **Primary Admin Email (in existing `firestore.rules`)**: `ckdbengalhoney@gmail.com`.
+- **Media Hosting**: Android uploads profile photos to **ImgBB** (`ImageUploadRepository.kt`), not Firebase Storage. No `storage.rules` exists in the Android repo.
+- **Remote Config**: The current Android APK does **not** yet read `/app_config/global` or `/ad_config/global`. Saving them here stores the configuration in Firestore; add the recommended rules patch and an APK listener to enable zero-update remote switching.
+- **FCM Push Delivery**: Cloud Functions (`sendAdminBroadcast`, `onAdminBroadcastCreated`) exist in the Android repo (`functions/index.js`) and require Blaze billing to deploy. On the Spark Free Plan, this Admin Panel saves broadcasts honestly as `published` (`pushSuccessCount: 0`) without pretending push delivery occurred.
 
-  <a href="https://aistudio.google.com/apps">Start building</a>
+## Implemented Modules & Firestore Collections
 
-</div>
+| Module | Collections Used | Spark Status |
+|---|---|---|
+| Overview Dashboard | `users`, `matches`, `match_requests`, `calls`, `reports`, `blocks`, `bcoin_wallets`, `user_sessions`, `messages` (count only) | Fully functional |
+| User Management | `users`, `public_profiles`, `member_ids`, `public_user_index`, `bcoin_wallets`, `admin_audit_logs` | Fully functional (Auth record deletion requires Admin SDK/Console) |
+| Moderation & Verification | `reports`, `users`, `public_profiles`, `admin_audit_logs` | Fully functional (no per-photo approval flag exists in Android yet) |
+| Bcoin Ledger | `bcoin_wallets`, `bcoin_wallets/{uid}/transactions`, `admin_audit_logs` | Fully functional (atomic tx, idempotency key, 1–1,000 int rule limit) |
+| Matching | `matches`, `match_requests` | Fully functional |
+| Chat Diagnostics | `matches` (metadata only — private message bodies intentionally never read) | Fully functional |
+| Calls & WebRTC | `calls`, `calls/{id}/callerCandidates`, `calls/{id}/receiverCandidates` (counts only) | Fully functional |
+| AdMob Policy | `ad_config/global` (new optional doc), `bcoin_wallets/*/transactions` | Requires rules patch + APK sync; AdMob revenue API not connected |
+| Notifications | `broadcasts`, `users/{uid}/notifications`, `users` (`fcmTokens` stats) | Broadcasts save to Firestore; background FCM push requires Blaze/server |
+| App Settings | `app_config/global` (new optional doc), `admin_audit_logs` | Requires rules patch + APK listener |
+| System Health | Live probes on Auth, Firestore, `admin_audit_logs`, `bcoin_wallets`, `calls`, `app_config` | Fully functional |
+| Exports & Audit Logs | `admin_audit_logs` + formula-safe CSV exports with role-based PII masking | Fully functional |
+
+## Recommended Composite Indexes
+
+Some collection-group views (`bcoin_wallets/*/transactions` ordered by `createdAt`, and `messages` count) may prompt Firebase Console for a single-field collection-group index on first query. Click the generated Console link if needed.
+
+## Secure Admin Setup (No Hardcoded Passwords)
+
+1. Add this Admin Panel's hosting domain under **Firebase Console &rarr; Authentication &rarr; Settings &rarr; Authorized domains**.
+2. Create a Web App in **Project Settings &rarr; General &rarr; Your apps** for `dating-buddy-b3581` and copy its public `firebaseConfig` into `.env` (`VITE_FIREBASE_*`) or the first-run setup screen.
+3. Sign in with `ckdbengalhoney@gmail.com` (verified) or assign custom claims (`role`: `'super_admin' | 'admin' | 'moderator' | 'analyst'`, `admin: true`) from your trusted local machine via Firebase Admin SDK.
+4. Never commit service-account JSON keys or paste private server secrets into browser code.
+
+## Deployment (GitHub Pages / Static Hosting)
+
+```bash
+npm install
+npm run build
+```
+
+Deploy the `dist/` directory to any free static host (GitHub Pages, Netlify, Cloudflare Pages, or Firebase Hosting Spark tier) with `VITE_FIREBASE_*` configured as build-time environment variables.
